@@ -1,10 +1,3 @@
-/* backend.js
-   This file saves and finds our data.
-   We use localStorage (a small storage inside the browser) as our database. */
-
-
-/* ---------- 1. Save and read lists ---------- */
-
 function getList(name) {
   var text = localStorage.getItem(name);
   if (text === null) {
@@ -17,8 +10,12 @@ function saveList(name, list) {
   localStorage.setItem(name, JSON.stringify(list));
 }
 
+function makeDateText(day) {
+  var months = ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"];
 
-/* ---------- 2. Starter mentors (so the site is never empty) ---------- */
+  return months[day.getMonth()] + " " + day.getDate() + ", " + day.getFullYear();
+}
 
 function addStarterMentors() {
   var mentors = getList("mentors");
@@ -55,10 +52,6 @@ function addStarterMentors() {
 
 addStarterMentors();
 
-
-/* ---------- 3. Sign up ---------- */
-
-// Adds a person to a list. If the roll number already exists, it replaces that person.
 function addPerson(listName, person) {
   var list = getList(listName);
   var found = false;
@@ -85,7 +78,6 @@ function saveMentor(mentor) {
   addPerson("mentors", mentor);
 }
 
-// Looks for a student with this roll number. Returns null if not found.
 function findStudent(rollNumber) {
   var students = getList("students");
 
@@ -97,7 +89,6 @@ function findStudent(rollNumber) {
   return null;
 }
 
-// "Already registered" login: finds the student and remembers them
 function loginStudent(rollNumber) {
   var student = findStudent(rollNumber);
 
@@ -118,12 +109,6 @@ function getCurrentStudent() {
   }
   return JSON.parse(text);
 }
-
-
-/* ---------- 4. Matching ---------- */
-/* Score out of 100:
-   up to 70 points for shared interests
-   30 points for the same availability (15 if one person is flexible) */
 
 function getMatch(student, mentor) {
   var shared = [];
@@ -157,7 +142,6 @@ function getMatch(student, mentor) {
   return { mentor: mentor, score: score, shared: shared, reason: reason };
 }
 
-// Gives the 3 best mentors, best first
 function findBestMentors(student) {
   var mentors = getList("mentors");
   var matches = [];
@@ -166,17 +150,23 @@ function findBestMentors(student) {
     matches.push(getMatch(student, mentors[i]));
   }
 
-  matches.sort(function (a, b) {
-    return b.score - a.score;
-  });
+  for (var a = 0; a < matches.length; a++) {
+    for (var b = 0; b < matches.length - 1 - a; b++) {
+      if (matches[b].score < matches[b + 1].score) {
+        var temp = matches[b];
+        matches[b] = matches[b + 1];
+        matches[b + 1] = temp;
+      }
+    }
+  }
 
-  return matches.slice(0, 3);
+  var best = [];
+  for (var k = 0; k < matches.length && k < 3; k++) {
+    best.push(matches[k]);
+  }
+  return best;
 }
 
-
-/* ---------- 5. Requests and meetings ---------- */
-
-// Returns only the items that belong to this student
 function getMine(listName, student) {
   var list = getList(listName);
   var mine = [];
@@ -189,7 +179,6 @@ function getMine(listName, student) {
   return mine;
 }
 
-// Saves a new request. Returns false if the student already asked this mentor.
 function sendRequest(student, mentorName, area) {
   var requests = getList("requests");
 
@@ -203,7 +192,7 @@ function sendRequest(student, mentorName, area) {
     studentRoll: student.rollNumber,
     mentorName: mentorName,
     area: area,
-    sentOn: new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
+    sentOn: makeDateText(new Date()),
     time: Date.now(),
     status: "Pending"
   });
@@ -212,17 +201,16 @@ function sendRequest(student, mentorName, area) {
   return true;
 }
 
-// Makes a meeting for tomorrow at 6:00 PM
 function addMeeting(student, mentorName) {
   var meetings = getList("meetings");
-  var day = new Date();
-  day.setDate(day.getDate() + 1);
+
+  var tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
   meetings.push({
     id: meetings.length + 1,
     studentRoll: student.rollNumber,
     mentorName: mentorName,
-    date: day.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
+    date: makeDateText(tomorrow),
     time: "6:00 PM",
     topic: "Learning Goals Discussion",
     status: "Upcoming"
@@ -231,8 +219,6 @@ function addMeeting(student, mentorName) {
   saveList("meetings", meetings);
 }
 
-// Mentors are not real people yet, so they reply by themselves after 5 seconds.
-// Returns true if any request changed to Accepted.
 function checkReplies(student) {
   var requests = getList("requests");
   var changed = false;
@@ -247,14 +233,12 @@ function checkReplies(student) {
     }
   }
 
-  if (changed) {
+  if (changed === true) {
     saveList("requests", requests);
   }
   return changed;
 }
 
-
-// Removes a pending request (we find it using the time it was sent)
 function cancelRequest(requestTime) {
   var requests = getList("requests");
   var kept = [];
@@ -267,7 +251,6 @@ function cancelRequest(requestTime) {
   saveList("requests", kept);
 }
 
-// Changes a meeting from Upcoming to Completed
 function markMeetingDone(meetingId) {
   var meetings = getList("meetings");
 
@@ -278,9 +261,6 @@ function markMeetingDone(meetingId) {
   }
   saveList("meetings", meetings);
 }
-
-
-/* ---------- 6. Feedback ---------- */
 
 function saveFeedback(student, mentorName, rating, comment) {
   var feedback = getList("feedback");
@@ -295,7 +275,6 @@ function saveFeedback(student, mentorName, rating, comment) {
   saveList("feedback", feedback);
 }
 
-// Returns text like "★ 4.5 (2 reviews)"
 function getRating(mentorName) {
   var feedback = getList("feedback");
   var total = 0;
@@ -311,11 +290,15 @@ function getRating(mentorName) {
   if (count === 0) {
     return "No reviews yet";
   }
-  return "★ " + (Math.round((total / count) * 10) / 10) + " (" + count + " review" + (count === 1 ? "" : "s") + ")";
+
+  var average = Math.round((total / count) * 10) / 10;
+  var word = "reviews";
+  if (count === 1) {
+    word = "review";
+  }
+
+  return "★ " + average + " (" + count + " " + word + ")";
 }
-
-
-/* ---------- 7. Numbers for the home page ---------- */
 
 function getCounts() {
   var meetings = getList("meetings");
@@ -334,13 +317,10 @@ function getCounts() {
   };
 }
 
-
-/* ---------- 8. Safety helper ---------- */
-
-// Makes typed text safe before we put it inside HTML
 function safe(text) {
-  return String(text)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  var result = String(text);
+  result = result.split("&").join("&amp;");
+  result = result.split("<").join("&lt;");
+  result = result.split(">").join("&gt;");
+  return result;
 }

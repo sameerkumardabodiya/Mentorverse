@@ -1,22 +1,18 @@
-/* script.js
-   Connects our HTML pages to backend.js.
-   backend.js must be loaded before this file. */
+var student = getCurrentStudent();
+var matches = [];
 
-
-/* ---------- Small helpers ---------- */
-
-// Returns the text of every ticked checkbox with this name
-function getChecked(form, name) {
-  var boxes = form.querySelectorAll('input[name="' + name + '"]:checked');
+function getChecked(name) {
+  var boxes = document.getElementsByName(name);
   var list = [];
 
   for (var i = 0; i < boxes.length; i++) {
-    list.push(boxes[i].parentElement.textContent.trim());
+    if (boxes[i].checked) {
+      list.push(boxes[i].parentElement.textContent.trim());
+    }
   }
   return list;
 }
 
-// Returns the text shown in a dropdown (example: "Weekends")
 function getSelectedText(select) {
   return select.options[select.selectedIndex].text;
 }
@@ -26,32 +22,25 @@ function showMessage(element, text, type) {
   element.className = "form-message " + type;
 }
 
+function logoutNow() {
+  logout();
+  window.location.href = "index.html";
+}
 
-/* ---------- "Hi, Name | Log out" in the menu (every page) ---------- */
-
-var loggedInStudent = getCurrentStudent();
-var navBar = document.querySelector("nav");
-
-if (loggedInStudent !== null && navBar) {
-  var chip = document.createElement("span");
-  chip.className = "user-chip";
-  chip.textContent = "Hi, " + loggedInStudent.name.split(" ")[0] + " ";
-
-  var logoutLink = document.createElement("a");
-  logoutLink.href = "#";
-  logoutLink.textContent = "Log out";
-  logoutLink.addEventListener("click", function (event) {
-    event.preventDefault();
-    logout();
-    window.location.href = "./index.html";
-  });
-
-  chip.appendChild(logoutLink);
-  navBar.appendChild(chip);
+function goTo(page, wait) {
+  setTimeout(function () {
+    window.location.href = page;
+  }, wait);
 }
 
 
-/* ---------- Home page (index.html) ---------- */
+var navBar = document.querySelector("nav");
+
+if (student !== null && navBar) {
+  var userFirstName = student.name.split(" ")[0];
+  navBar.innerHTML += '<span class="user-chip">Hi, ' + safe(userFirstName) + ' <a href="#" onclick="logoutNow(); return false;">Log out</a></span>';
+}
+
 
 var counter = document.getElementById("live-counter");
 
@@ -63,7 +52,7 @@ if (counter) {
 var loginForm = document.getElementById("login-form");
 
 if (loginForm) {
-  loginForm.addEventListener("submit", function (event) {
+  loginForm.onsubmit = function (event) {
     event.preventDefault();
     var message = document.getElementById("login-message");
     var found = loginStudent(document.getElementById("login-roll").value.trim());
@@ -74,29 +63,25 @@ if (loginForm) {
     }
 
     showMessage(message, "Welcome back, " + found.name + "!", "success");
-    setTimeout(function () {
-      window.location.href = "./dashboard.html";
-    }, 1000);
-  });
+    goTo("dashboard.html", 1000);
+  };
 }
 
-
-/* ---------- Student sign up (student.html) ---------- */
 
 var studentForm = document.querySelector("#student-signup form");
 
 if (studentForm) {
-  studentForm.addEventListener("submit", function (event) {
+  studentForm.onsubmit = function (event) {
     event.preventDefault();
     var message = document.getElementById("form-message");
-    var interests = getChecked(studentForm, "interests");
+    var interests = getChecked("interests");
 
     if (interests.length === 0) {
       showMessage(message, "Please choose at least one interest.", "error");
       return;
     }
 
-    var student = {
+    var newStudent = {
       name: studentForm.elements["student-name"].value,
       email: studentForm.elements["student-email"].value,
       rollNumber: studentForm.elements["roll-number"].value,
@@ -108,31 +93,25 @@ if (studentForm) {
       message: studentForm.elements["message"].value
     };
 
-    var alreadyRegistered = findStudent(student.rollNumber) !== null;
-    saveStudent(student);
-
     var hello = "Welcome, ";
-    if (alreadyRegistered) {
+    if (findStudent(newStudent.rollNumber) !== null) {
       hello = "Welcome back, ";
     }
-    showMessage(message, hello + student.name + "! Taking you to mentor matching...", "success");
 
-    setTimeout(function () {
-      window.location.href = "./match.html";
-    }, 1500);
-  });
+    saveStudent(newStudent);
+    showMessage(message, hello + newStudent.name + "! Taking you to mentor matching...", "success");
+    goTo("match.html", 1500);
+  };
 }
 
-
-/* ---------- Mentor sign up (mentor.html) ---------- */
 
 var mentorForm = document.querySelector("#mentor-signup form");
 
 if (mentorForm) {
-  mentorForm.addEventListener("submit", function (event) {
+  mentorForm.onsubmit = function (event) {
     event.preventDefault();
     var message = document.getElementById("form-message");
-    var skills = getChecked(mentorForm, "skills");
+    var skills = getChecked("skills");
 
     if (skills.length === 0) {
       showMessage(message, "Please choose at least one skill.", "error");
@@ -152,56 +131,42 @@ if (mentorForm) {
 
     saveMentor(mentor);
     showMessage(message, "Thank you, " + mentor.name + "! Your mentor profile is saved. Students can now find you.", "success");
-
-    setTimeout(function () {
-      window.location.href = "./index.html";
-    }, 2000);
-  });
+    goTo("index.html", 2000);
+  };
 }
 
-
-/* ---------- Find a mentor (match.html) ---------- */
 
 var findMentorButton = document.getElementById("find-mentor-button");
 
 if (findMentorButton) {
-  var loadingState = document.getElementById("loading-state");
-  var matchResults = document.getElementById("match-results");
-  var matchGrid = document.getElementById("match-grid");
-  var selectionMessage = document.getElementById("selection-message");
-  var student = getCurrentStudent();
-
   if (student === null) {
-    // Nobody signed up yet
     document.getElementById("login-notice").hidden = false;
     document.getElementById("match-content").hidden = true;
   }
 
-  findMentorButton.addEventListener("click", function () {
-    loadingState.hidden = false;
-    matchResults.hidden = true;
+  findMentorButton.onclick = function () {
+    document.getElementById("loading-state").hidden = false;
+    document.getElementById("match-results").hidden = true;
 
     findMentorButton.disabled = true;
     findMentorButton.textContent = "Finding Your Best Mentors...";
 
     setTimeout(function () {
-      showMatches(student);
+      showMatches();
 
-      loadingState.hidden = true;
-      matchResults.hidden = false;
+      document.getElementById("loading-state").hidden = true;
+      document.getElementById("match-results").hidden = false;
 
       findMentorButton.disabled = false;
       findMentorButton.textContent = "Find the Best Mentor for Me";
 
-      matchResults.scrollIntoView({
-        behavior: "smooth"
-      });
+      document.getElementById("match-results").scrollIntoView({ behavior: "smooth" });
     }, 1800);
-  });
+  };
 }
 
-function showMatches(student) {
-  var matches = findBestMentors(student);
+function showMatches() {
+  matches = findBestMentors(student);
   var html = "";
 
   for (var i = 0; i < matches.length; i++) {
@@ -224,63 +189,56 @@ function showMatches(student) {
     html += "<p><strong>Rating:</strong> " + getRating(m.mentor.name) + "</p>";
     html += "<h4>Why this mentor matches you</h4>";
     html += "<p>" + safe(m.reason) + "</p>";
-    html += '<button class="choose-mentor-button" type="button" data-index="' + i + '">Choose ' + safe(firstName) + "</button>";
+    html += '<button class="choose-mentor-button" type="button" onclick="chooseMentor(' + i + ')">Choose ' + safe(firstName) + "</button>";
     html += "</article>";
   }
 
-  matchGrid.innerHTML = html;
-
-  // Make every "Choose" button work
-  var buttons = matchGrid.querySelectorAll(".choose-mentor-button");
-
-  for (var j = 0; j < buttons.length; j++) {
-    buttons[j].addEventListener("click", function (event) {
-      var button = event.target;
-      var chosen = matches[button.dataset.index];
-      var area = chosen.shared.length > 0 ? chosen.shared.join(", ") : chosen.mentor.skills.join(", ");
-
-      var worked = sendRequest(student, chosen.mentor.name, area);
-
-      if (worked === false) {
-        selectionMessage.textContent = "You already sent a request to " + chosen.mentor.name + ".";
-        return;
-      }
-
-      selectionMessage.textContent = "Your mentorship request has been sent to " + chosen.mentor.name + ".";
-
-      button.textContent = "Request Sent";
-      button.disabled = true;
-
-      setTimeout(function () {
-        window.location.href = "./dashboard.html";
-      }, 1500);
-    });
-  }
+  document.getElementById("match-grid").innerHTML = html;
 }
 
+function chooseMentor(index) {
+  var chosen = matches[index];
+  var message = document.getElementById("selection-message");
 
-/* ---------- Dashboard (dashboard.html) ---------- */
+  var area = chosen.mentor.skills.join(", ");
+  if (chosen.shared.length > 0) {
+    area = chosen.shared.join(", ");
+  }
+
+  var worked = sendRequest(student, chosen.mentor.name, area);
+
+  if (worked === false) {
+    message.textContent = "You already sent a request to " + chosen.mentor.name + ".";
+    return;
+  }
+
+  message.textContent = "Your mentorship request has been sent to " + chosen.mentor.name + ".";
+
+  var button = document.getElementsByClassName("choose-mentor-button")[index];
+  button.textContent = "Request Sent";
+  button.disabled = true;
+
+  goTo("dashboard.html", 1500);
+}
+
 
 var requestGrid = document.getElementById("request-grid");
 
 if (requestGrid) {
-  var dashStudent = getCurrentStudent();
-
-  if (dashStudent === null) {
+  if (student === null) {
     document.getElementById("login-notice").hidden = false;
     document.getElementById("dashboard-content").hidden = true;
   } else {
-    checkReplies(dashStudent);
-    showDashboard(dashStudent);
+    checkReplies(student);
+    showDashboard();
 
-    // Look for mentor replies every 2 seconds
     setInterval(function () {
-      if (checkReplies(dashStudent)) {
-        showDashboard(dashStudent);
+      if (checkReplies(student)) {
+        showDashboard();
       }
     }, 2000);
 
-    document.getElementById("submit-feedback").addEventListener("click", function () {
+    document.getElementById("submit-feedback").onclick = function () {
       var mentorName = document.getElementById("feedback-mentor").value;
       var ratingBox = document.querySelector('input[name="rating"]:checked');
       var comment = document.getElementById("feedback-comment").value;
@@ -295,21 +253,31 @@ if (requestGrid) {
         return;
       }
 
-      saveFeedback(dashStudent, mentorName, Number(ratingBox.value), comment);
+      saveFeedback(student, mentorName, Number(ratingBox.value), comment);
       showMessage(message, "Thank you! Your feedback was submitted.", "success");
       document.getElementById("feedback-comment").value = "";
       ratingBox.checked = false;
-    });
+    };
   }
 }
 
-function showDashboard(student) {
-  showRequests(student);
-  showMeetings(student);
-  showFeedbackMentors(student);
+function showDashboard() {
+  showRequests();
+  showMeetings();
+  showFeedbackMentors();
 }
 
-function showRequests(student) {
+function cancelNow(time) {
+  cancelRequest(time);
+  showDashboard();
+}
+
+function doneNow(id) {
+  markMeetingDone(id);
+  showDashboard();
+}
+
+function showRequests() {
   var requests = getMine("requests", student);
   var html = "";
 
@@ -319,9 +287,11 @@ function showRequests(student) {
 
   for (var i = requests.length - 1; i >= 0; i--) {
     var r = requests[i];
-    var text = "Your request is waiting for " + r.mentorName.split(" ")[0] + "'s response.";
+    var firstName = r.mentorName.split(" ")[0];
+
+    var text = "Your request is waiting for " + firstName + "'s response.";
     if (r.status === "Accepted") {
-      text = r.mentorName.split(" ")[0] + " has accepted your mentorship request.";
+      text = firstName + " has accepted your mentorship request.";
     }
 
     html += '<article class="request-card">';
@@ -331,24 +301,15 @@ function showRequests(student) {
     html += "<p><strong>Request Sent:</strong> " + r.sentOn + "</p>";
     html += "<p>" + safe(text) + "</p>";
     if (r.status === "Pending") {
-      html += '<button type="button" class="small-button cancel-button" data-time="' + r.time + '">Cancel Request</button>';
+      html += '<button type="button" class="small-button cancel-button" onclick="cancelNow(' + r.time + ')">Cancel Request</button>';
     }
     html += "</article>";
   }
 
   requestGrid.innerHTML = html;
-
-  var cancelButtons = requestGrid.querySelectorAll(".cancel-button");
-
-  for (var j = 0; j < cancelButtons.length; j++) {
-    cancelButtons[j].addEventListener("click", function (event) {
-      cancelRequest(Number(event.target.dataset.time));
-      showDashboard(student);
-    });
-  }
 }
 
-function showMeetings(student) {
+function showMeetings() {
   var meetings = getMine("meetings", student);
   var html = "";
 
@@ -367,28 +328,17 @@ function showMeetings(student) {
     html += '<td><span class="status-badge ' + m.status.toLowerCase() + '">' + m.status + "</span></td>";
 
     if (m.status === "Upcoming") {
-      html += '<td><button type="button" class="small-button done-button" data-id="' + m.id + '">Mark Completed</button></td>';
+      html += '<td><button type="button" class="small-button done-button" onclick="doneNow(' + m.id + ')">Mark Completed</button></td>';
     } else {
       html += "<td>-</td>";
     }
     html += "</tr>";
   }
 
-  var body = document.getElementById("meeting-body");
-  body.innerHTML = html;
-
-  var doneButtons = body.querySelectorAll(".done-button");
-
-  for (var j = 0; j < doneButtons.length; j++) {
-    doneButtons[j].addEventListener("click", function (event) {
-      markMeetingDone(Number(event.target.dataset.id));
-      showDashboard(student);
-    });
-  }
+  document.getElementById("meeting-body").innerHTML = html;
 }
 
-// The feedback list shows only mentors you finished a meeting with
-function showFeedbackMentors(student) {
+function showFeedbackMentors() {
   var select = document.getElementById("feedback-mentor");
   var chosen = select.value;
   var meetings = getMine("meetings", student);
