@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Mentorship | Mentorverse</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header>
+    <h1>Mentorverse</h1>
+
+    <nav>
+      <a href="introai.html">Home</a>
+      <a href="match.html">Find a Mentor</a>
+      <a href="dashboard.html">My Mentorship</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="login-notice" hidden>
+      <h2>Please Sign Up First</h2>
+      <p>Sign up to send mentorship requests and see them here.</p>
+      <p><a href="student.html">Sign up as a student</a></p>
+    </section>
+
+    <div id="dashboard-content">
+      <section id="request-tracker">
+        <h2>My Mentorship Requests</h2>
+
+        <div class="request-grid" id="request-grid"></div>
+      </section>
+
+      <section id="meetings">
+        <h2>My Mentor Meetings</h2>
+
+        <div class="table-wrapper">
+          <table class="meeting-table">
+            <thead>
+              <tr>
+                <th>Mentor</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Topic</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody id="meeting-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="feedback">
+        <h2>Rate Your Mentor</h2>
+
+        <p>
+          Share your experience after a completed meeting. Your feedback helps
+          improve the Mentorverse community.
+        </p>
+
+        <form class="feedback-form">
+          <label for="feedback-mentor">Select Mentor</label>
+          <select id="feedback-mentor" name="feedback-mentor">
+            <option value="">Choose a mentor</option>
+          </select>
+
+          <fieldset>
+            <legend>How would you rate this mentor?</legend>
+
+            <div class="rating-options">
+              <label><input type="radio" name="rating" value="1"> 1</label>
+              <label><input type="radio" name="rating" value="2"> 2</label>
+              <label><input type="radio" name="rating" value="3"> 3</label>
+              <label><input type="radio" name="rating" value="4"> 4</label>
+              <label><input type="radio" name="rating" value="5"> 5</label>
+            </div>
+          </fieldset>
+
+          <label for="feedback-comment">Feedback Comment</label>
+          <textarea
+            id="feedback-comment"
+            name="feedback-comment"
+            rows="5"
+            placeholder="Write about your mentoring experience..."
+          ></textarea>
+
+          <p id="feedback-message" class="form-message"></p>
+          <button type="button" id="submit-feedback">Submit Feedback</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Mentorverse. Built for CSE-326.</p>
+  </footer>
+  <script src="backend.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

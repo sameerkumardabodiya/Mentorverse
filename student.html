@@ -1,0 +1,151 @@
+<html>
+
+<head>
+  <title>Student Sign Up | Mentorverse</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header>
+    <h1>Mentorverse</h1>
+    <nav>
+      <a href="introai.html">Home</a>
+    </nav>
+
+  </header>
+
+  <main>
+    <section id="student-signup" class="signup-page">
+      <h2>Student Sign Up</h2>
+
+      <p>
+        Create your student profile so Mentorverse can help you find a suitable mentor.
+      </p>
+
+      <form>
+        <fieldset>
+          <legend>Personal Information</legend>
+
+          <label for="student-name">Full Name</label>
+          <input
+            type="text"
+            id="student-name"
+            name="student-name"
+            placeholder="Enter your full name"
+            required
+          >
+
+          <label for="student-email">Email Address</label>
+          <input
+            type="email"
+            id="student-email"
+            name="student-email"
+            placeholder="Enter your email address"
+            required
+          >
+
+          <label for="roll-number">Roll Number</label>
+          <input
+            type="text"
+            id="roll-number"
+            name="roll-number"
+            placeholder="Enter your roll number"
+            required
+          >
+
+          <label for="program">Programme</label>
+          <select id="program" name="program" required>
+            <option value="">Select your programme</option>
+            <option value="btech-cse">BTech Computer Science Engineering</option>
+            <option value="btech-it">BTech Information Technology</option>
+            <option value="bca">Bachelor of Computer Applications</option>
+            <option value="other">Other</option>
+          </select>
+
+          <label for="year">Year of Study</label>
+          <select id="year" name="year" required>
+            <option value="">Select your year</option>
+            <option value="first-year">First Year</option>
+            <option value="second-year">Second Year</option>
+            <option value="third-year">Third Year</option>
+            <option value="fourth-year">Fourth Year</option>
+          </select>
+        </fieldset>
+
+        <fieldset>
+          <legend>Learning Interests</legend>
+
+          <p>Choose the areas in which you would like guidance.</p>
+
+          <label>
+            <input type="checkbox" name="interests" value="web-development">
+            Web Development
+          </label>
+
+          <label>
+            <input type="checkbox" name="interests" value="programming">
+            Programming
+          </label>
+
+          <label>
+            <input type="checkbox" name="interests" value="data-structures">
+            Data Structures and Algorithms
+          </label>
+
+          <label>
+            <input type="checkbox" name="interests" value="machine-learning">
+            Artificial Intelligence and Machine Learning
+          </label>
+
+          <label>
+            <input type="checkbox" name="interests" value="career-guidance">
+            Career and Placement Guidance
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Mentorship Preferences</legend>
+
+          <label for="goal">What is your main goal?</label>
+          <select id="goal" name="goal" required>
+            <option value="">Select your goal</option>
+            <option value="improve-skills">Improve Technical Skills</option>
+            <option value="complete-project">Complete a Project</option>
+            <option value="prepare-placement">Prepare for Placements</option>
+            <option value="career-guidance">Get Career Guidance</option>
+          </select>
+
+          <label for="availability">Preferred Availability</label>
+          <select id="availability" name="availability" required>
+            <option value="">Select availability</option>
+            <option value="weekdays">Weekdays</option>
+            <option value="weekends">Weekends</option>
+            <option value="evenings">Evenings</option>
+            <option value="flexible">Flexible</option>
+          </select>
+
+          <label for="message">Tell Your Mentor About Yourself</label>
+          <textarea
+            id="message"
+            name="message"
+            rows="5"
+            placeholder="Write your goals, interests, or questions..."
+          ></textarea>
+        </fieldset>
+
+        <p id="form-message" class="form-message"></p>
+
+        <button type="submit">Create Student Profile</button>
+        <button type="reset">Clear Form</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Mentorverse. Built for CSE-326.</p>
+  </footer>
+  <script src="backend.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

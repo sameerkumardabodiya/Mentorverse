@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mentor Sign Up | Mentorverse</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header>
+    <h1>Mentorverse</h1>
+    <nav>
+      <a href="introai.html">Home</a>
+    </nav>
+
+  </header>
+
+  <main>
+    <section id="mentor-signup" class="signup-page">
+      <h2>Mentor Sign Up</h2>
+
+      <p>
+        Create your mentor profile and help students grow in their academic
+        and professional journeys.
+      </p>
+
+      <form>
+        <fieldset>
+          <legend>Personal Information</legend>
+
+          <label for="mentor-name">Full Name</label>
+          <input
+            type="text"
+            id="mentor-name"
+            name="mentor-name"
+            placeholder="Enter your full name"
+            required
+          >
+
+          <label for="mentor-email">Email Address</label>
+          <input
+            type="email"
+            id="mentor-email"
+            name="mentor-email"
+            placeholder="Enter your email address"
+            required
+          >
+
+          <label for="mentor-roll-number">Roll Number</label>
+          <input
+            type="text"
+            id="mentor-roll-number"
+            name="mentor-roll-number"
+            placeholder="Enter your roll number"
+            required
+          >
+
+          <label for="mentor-program">Programme</label>
+          <select id="mentor-program" name="mentor-program" required>
+            <option value="">Select your programme</option>
+            <option value="btech-cse">BTech Computer Science Engineering</option>
+            <option value="btech-it">BTech Information Technology</option>
+            <option value="bca">Bachelor of Computer Applications</option>
+            <option value="other">Other</option>
+          </select>
+
+          <label for="mentor-year">Year of Study</label>
+          <select id="mentor-year" name="mentor-year" required>
+            <option value="">Select your year</option>
+            <option value="second-year">Second Year</option>
+            <option value="third-year">Third Year</option>
+            <option value="fourth-year">Fourth Year</option>
+          </select>
+        </fieldset>
+
+        <fieldset>
+          <legend>Mentoring Skills</legend>
+
+          <p>Choose the areas in which you can guide students.</p>
+
+          <label>
+            <input type="checkbox" name="skills" value="web-development">
+            Web Development
+          </label>
+
+          <label>
+            <input type="checkbox" name="skills" value="programming">
+            Programming
+          </label>
+
+          <label>
+            <input type="checkbox" name="skills" value="data-structures">
+            Data Structures and Algorithms
+          </label>
+
+          <label>
+            <input type="checkbox" name="skills" value="machine-learning">
+            Artificial Intelligence and Machine Learning
+          </label>
+
+          <label>
+            <input type="checkbox" name="skills" value="career-guidance">
+            Career and Placement Guidance
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Mentoring Preferences</legend>
+
+          <label for="experience">Briefly Describe Your Experience</label>
+          <textarea
+            id="experience"
+            name="experience"
+            rows="5"
+            placeholder="Describe your skills, projects, achievements, or experience..."
+            required
+          ></textarea>
+
+          <label for="mentor-availability">Availability</label>
+          <select id="mentor-availability" name="mentor-availability" required>
+            <option value="">Select availability</option>
+            <option value="weekdays">Weekdays</option>
+            <option value="weekends">Weekends</option>
+            <option value="evenings">Evenings</option>
+            <option value="flexible">Flexible</option>
+          </select>
+
+          <label for="mentee-count">Students You Can Mentor</label>
+          <select id="mentee-count" name="mentee-count" required>
+            <option value="">Select a number</option>
+            <option value="one">1 Student</option>
+            <option value="two">2 Students</option>
+            <option value="three">3 Students</option>
+            <option value="four-or-more">4 or More Students</option>
+          </select>
+        </fieldset>
+
+        <p id="form-message" class="form-message"></p>
+
+        <button type="submit">Create Mentor Profile</button>
+        <button type="reset">Clear Form</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Mentorverse. Built for CSE-326.</p>
+  </footer>
+  <script src="backend.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find Your Mentor | Mentorverse</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header>
+    <h1>Mentorverse</h1>
+
+    <nav>
+      <a href="introai.html">Home</a>
+      <a href="introai.html#how-it-works">How It Works</a>
+      <a href="dashboard.html">My Mentorship</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="login-notice" hidden>
+      <h2>Please Sign Up First</h2>
+      <p>Mentorverse needs your profile to find a mentor for you.</p>
+      <p><a href="student.html">Sign up as a student</a></p>
+    </section>
+
+    <div id="match-content">
+      <section id="mentor-match">
+        <h2>Find Your Best Mentor</h2>
+
+        <p>
+          Tell Mentorverse about your interests, goals, and availability. We
+          will suggest mentors who are most suitable for you.
+        </p>
+
+        <button id="find-mentor-button" type="button">
+          Find the Best Mentor for Me
+        </button>
+
+        <div id="loading-state" hidden>
+          <p>Analyzing your profile and finding suitable mentors...</p>
+        </div>
+      </section>
+
+      <section id="match-results" hidden>
+        <h2>Your Recommended Mentors</h2>
+
+        <p>
+          We found these mentors based on your skills, learning goals, and
+          preferred availability.
+        </p>
+
+        <div class="match-grid" id="match-grid"></div>
+
+        <p id="selection-message" aria-live="polite"></p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Mentorverse. Built for CSE-326.</p>
+  </footer>
+
+  <script src="backend.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
