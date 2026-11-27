@@ -43,7 +43,7 @@ if (loggedInStudent !== null && navBar) {
   logoutLink.addEventListener("click", function (event) {
     event.preventDefault();
     logout();
-    window.location.href = "introai.html";
+    window.location.href = "./introai.html";
   });
 
   chip.appendChild(logoutLink);
@@ -75,7 +75,7 @@ if (loginForm) {
 
     showMessage(message, "Welcome back, " + found.name + "!", "success");
     setTimeout(function () {
-      window.location.href = "dashboard.html";
+      window.location.href = "./dashboard.html";
     }, 1000);
   });
 }
@@ -118,7 +118,7 @@ if (studentForm) {
     showMessage(message, hello + student.name + "! Taking you to mentor matching...", "success");
 
     setTimeout(function () {
-      window.location.href = "match.html";
+      window.location.href = "./match.html";
     }, 1500);
   });
 }
@@ -154,7 +154,7 @@ if (mentorForm) {
     showMessage(message, "Thank you, " + mentor.name + "! Your mentor profile is saved. Students can now find you.", "success");
 
     setTimeout(function () {
-      window.location.href = "introai.html";
+      window.location.href = "./introai.html";
     }, 2000);
   });
 }
@@ -252,7 +252,7 @@ function showMatches(student) {
       button.disabled = true;
 
       setTimeout(function () {
-        window.location.href = "dashboard.html";
+        window.location.href = "./dashboard.html";
       }, 1500);
     });
   }
