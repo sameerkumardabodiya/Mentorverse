@@ -43,7 +43,7 @@ if (loggedInStudent !== null && navBar) {
   logoutLink.addEventListener("click", function (event) {
     event.preventDefault();
     logout();
-    window.location.href = "./introai.html";
+    window.location.href = "./index.html";
   });
 
   chip.appendChild(logoutLink);
@@ -51,7 +51,7 @@ if (loggedInStudent !== null && navBar) {
 }
 
 
-/* ---------- Home page (introai.html) ---------- */
+/* ---------- Home page (index.html) ---------- */
 
 var counter = document.getElementById("live-counter");
 
@@ -154,7 +154,7 @@ if (mentorForm) {
     showMessage(message, "Thank you, " + mentor.name + "! Your mentor profile is saved. Students can now find you.", "success");
 
     setTimeout(function () {
-      window.location.href = "./introai.html";
+      window.location.href = "./index.html";
     }, 2000);
   });
 }
